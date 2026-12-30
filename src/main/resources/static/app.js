@@ -75,12 +75,19 @@ function summenHtml(tage) {
   if (s.feiertagsarbeit) f.push(['Feiertagsarbeit', hhmm(s.feiertagsarbeit)]);
   return `<dl class="summen">${f.map(([a, b]) => `<div${a === 'Saldo' && s.saldo ? ` class="${s.saldo < 0 ? 'minus' : 'plus'}"` : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 }
+const heutigerTag = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const heuteAttr = t => t === heutigerTag() ? ' data-heute' : '';
+/* Kreis mit Anfangsbuchstaben. Die Farbe richtet sich nach der Reihenfolge der Mitarbeiter. */
+function initialen(p) {
+  const teile = p.name.trim().split(/\s+/), text = [teile[0], teile.length > 1 ? teile.at(-1) : ''].map(x => [...x][0] || '').join('');
+  return `<span class="initialen f${db.personen.indexOf(p) % 6}" aria-hidden="true">${esc(text.toLocaleUpperCase('de'))}</span>`;
+}
 const klasse = x => x.name ? 'feiertag' : x.w.art !== 'arbeit' ? x.w.art : x.w.arbeit ? 'arbeit' : x.w.soll ? 'offen' : 'wochenende';
 const LEGENDE = { arbeit: 'Arbeit', feiertag: 'Feiertag', urlaub: 'Urlaub', krank: 'Krank', frei: 'Frei', offen: 'Noch offen' };
 /* Monatsübersicht: ein Feld pro Tag, Klick springt zur Zeile */
 function streifenHtml(tage) {
   const s = summen(tage.map(x => x.w)), prozent = s.soll ? Math.round((s.arbeit + s.gutschrift) / s.soll * 100) : 0;
-  return `<div class="streifen">${tage.map(x => `<button class="${klasse(x)}" data-tag="${x.t}" title="${deutsch(x.t)}: ${esc(x.name || LEGENDE[klasse(x)] || 'Arbeitsfrei')}"><span>${TAGE[x.wt]}</span>${+x.t.slice(8)}</button>`).join('')}</div>
+  return `<div class="streifen">${tage.map(x => `<button class="${klasse(x)}" data-tag="${x.t}"${heuteAttr(x.t)} title="${deutsch(x.t)}: ${esc(x.name || LEGENDE[klasse(x)] || 'Arbeitsfrei')}${x.w.arbeit ? ', ' + hhmm(x.w.arbeit) + ' Std.' : ''}"><i class="saeule"><i style="height:${Math.min(100, Math.round((x.w.arbeit || x.w.gutschrift) / 6))}%"></i></i><span>${TAGE[x.wt]}</span>${+x.t.slice(8)}</button>`).join('')}</div>
   <div class="unterzeile"><ul class="legende">${Object.entries(LEGENDE).map(([k, v]) => `<li><i class="${k}"></i>${v}</li>`).join('')}</ul>
   <div class="erfuellt"><span>${prozent} % vom Soll</span><div class="balken"><div style="width:${Math.min(100, prozent)}%"></div></div></div></div>`;
 }
@@ -99,7 +106,7 @@ const orte = () => [...new Set(['Homeoffice', ...db.personen.flatMap(p => p.rege
 function zeigen() {
   if (!person(aktiv)) aktiv = db.personen[0]?.id;
   const p = person(aktiv);
-  $('#liste').innerHTML = db.personen.map(x => `<button data-id="${esc(x.id)}" ${x.id === aktiv && !archivOffen ? 'aria-current="true"' : ''}>${esc(x.name)}</button>`).join('');
+  $('#liste').innerHTML = db.personen.map(x => `<button data-id="${esc(x.id)}" ${x.id === aktiv && !archivOffen ? 'aria-current="true"' : ''}>${initialen(x)}<span>${esc(x.name)}</span></button>`).join('');
   $('#alle').hidden = !p;
   $('#archiv').toggleAttribute('aria-current', archivOffen);
   if (archivOffen) return archivZeigen();
@@ -109,7 +116,7 @@ function zeigen() {
   }
   const tage = monatsTage(p, monat), r = regel(p, monat), ft = ftHtml(tage);
   $('#main').innerHTML = `
-  <div class="kopf"><div><h2>${esc(p.name)}</h2><p>${p.nr ? 'Personalnr. ' + esc(p.nr) + ', ' : ''}${ortText(r)}</p></div>
+  <div class="kopf">${initialen(p)}<div class="wer"><h2>${esc(p.name)}</h2><p>${p.nr ? 'Personalnr. ' + esc(p.nr) + ', ' : ''}${ortText(r)}</p></div>
     <div class="monat"><button data-a="zurueck" aria-label="Vorheriger Monat">‹</button><strong>${monatName(monat)}</strong><button data-a="vor" aria-label="Nächster Monat">›</button><button data-a="heute">Aktueller Monat</button></div></div>
   <div class="aktionen"><button class="haupt" data-a="fuellen">Regelzeiten eintragen</button><button data-a="abwesend">Abwesenheit eintragen</button>
     <button data-a="drucken">PDF erstellen</button><button data-a="bearbeiten">Mitarbeiter bearbeiten</button><button data-a="leeren">Monat leeren</button></div>
@@ -117,7 +124,7 @@ function zeigen() {
   <div id="streifen">${streifenHtml(tage)}</div>
   <div id="summen">${summenHtml(tage)}</div><div id="hinweise">${hinweisHtml(tage)}</div>
   <div class="rolle"><table class="zettel"><thead><tr><th>Tag</th><th>Art</th><th>Beginn</th><th>Ende</th><th>Pause (Min.)</th><th class="zahl">Arbeitszeit</th><th class="zahl">Gutschrift</th><th class="zahl">Soll</th><th>Arbeitsort</th><th>Bemerkung</th></tr></thead><tbody>
-  ${tage.map(x => { const l = f => `aria-label="${f} ${deutsch(x.t)}"`; return `<tr data-t="${x.t}" class="${klasse(x)}"><td>${TAGE[x.wt]} ${deutsch(x.t).slice(0, 6)}</td>
+  ${tage.map(x => { const l = f => `aria-label="${f} ${deutsch(x.t)}"`; return `<tr data-t="${x.t}"${heuteAttr(x.t)} class="${klasse(x)}"><td>${TAGE[x.wt]} ${deutsch(x.t).slice(0, 6)}</td>
     <td class="art">${x.name ? esc(x.name) : `<select name="art" ${l('Art')}>${Object.entries(ARTEN).map(([k, v]) => `<option value="${k}" ${x.w.art === k ? 'selected' : ''}>${k === 'arbeit' ? artText(x) : v}</option>`).join('')}</select>`}</td>
     <td><input class="zeit" maxlength="5" placeholder="--:--" name="von" value="${esc(x.e.von)}" ${l('Beginn')}></td><td><input class="zeit" maxlength="5" placeholder="--:--" name="bis" value="${esc(x.e.bis)}" ${l('Ende')}></td>
     <td><input type="number" name="pause" min="0" max="600" value="${esc(x.e.pause)}" ${l('Pause')}></td>
@@ -186,7 +193,7 @@ async function archivZeigen() {
   for (const p of db.personen) for (const t of Object.keys(db.eintraege[p.id] || {})) zeile(t.slice(0, 7), p.id, p.name);
   for (const d of pdfs) zeile(d.month, d.employeeId, d.employeeName).pdf = d;
   const liste = Object.keys(monate).sort().reverse();
-  $('#main').innerHTML = `<div class="kopf"><div><h2>Archiv</h2><p>Alle Monate mit Einträgen, der neueste zuerst</p></div></div>
+  $('#main').innerHTML = `<div class="kopf"><div class="wer"><h2>Archiv</h2><p>Alle Monate mit Einträgen, der neueste zuerst</p></div></div>
   ${liste.length ? '' : '<p>Noch keine Stundenzettel. Sobald du Zeiten einträgst, erscheint der Monat hier.</p>'}
   ${liste.map(m => `<section class="archivmonat"><h3>${monatName(m)}</h3><table><tbody>${Object.entries(monate[m]).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de')).map(([id, z]) => `<tr><td>${esc(z.name)}</td>
     <td class="leise">${z.pdf ? 'PDF vom ' + new Date(z.pdf.createdAt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'Noch kein PDF'}</td>
