@@ -1,0 +1,53 @@
+name: Programm
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25, cache: gradle }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: ./gradlew test
+      - run: node --test src/test/js/test.js
+
+  # Bei einem Versions-Tag wie v1.0.0 entstehen die Downloads für Mac und Windows.
+  download:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: test
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25, cache: gradle }
+      - run: ./gradlew programm
+      - name: Programm starten, Konto anlegen und PDF erstellen
+        run: bash verpackung/test.sh
+      - name: Hochladen
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            (cd build/programm && 7z a ../Stundenzettel-Windows.zip Stundenzettel)
+            FILE=build/Stundenzettel-Windows.zip
+          else
+            FILE=build/Stundenzettel-Mac.dmg
+            cp build/programm/*.dmg "$FILE"
+          fi
+          gh release create "$TAG" --title "Stundenzettel ${TAG#v}" --notes "Download für Mac (Apple-Chip) und Windows. Java ist schon enthalten." || true
+          gh release upload "$TAG" "$FILE" --clobber

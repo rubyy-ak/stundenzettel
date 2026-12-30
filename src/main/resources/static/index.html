@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stundenzettel</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="anmeldung" hidden>
+  <form id="kontoForm">
+    <p class="marke">Stundenzettel</p>
+    <h1 id="kontoTitel"></h1>
+    <p id="kontoHilfe" class="hilfe"></p>
+    <label>E-Mail-Adresse<input name="email" type="email" required maxlength="254" autocomplete="username"></label>
+    <label id="codeFeld">Wiederherstellungscode<input name="code" maxlength="40" autocomplete="off"></label>
+    <label><span id="passwortText"></span><input name="passwort" type="password" required></label>
+    <label id="wiederholenFeld">Passwort wiederholen<input name="wiederholen" type="password"></label>
+    <p id="kontoFehler" class="fehler" role="alert"></p>
+    <button id="kontoKnopf" class="haupt"></button>
+    <div id="kontoLinks"><button type="button" data-ansicht="login">Anmelden</button><button type="button" data-ansicht="register">Konto erstellen</button><button type="button" data-ansicht="reset">Passwort vergessen</button></div>
+  </form>
+</div>
+<div id="app" hidden>
+  <aside>
+    <h1>Stundenzettel</h1>
+    <button id="archiv">Archiv</button>
+    <div class="abschnitt"><h2>Mitarbeiter</h2><button id="neu" class="klein">Hinzufügen</button></div>
+    <nav id="liste" aria-label="Mitarbeiter"></nav>
+    <div id="alle">
+      <h2>Alle Mitarbeiter</h2>
+      <button id="alleFuellen">Regelzeiten eintragen</button>
+      <button id="alleDrucken">PDFs erstellen</button>
+    </div>
+    <div id="daten">
+      <h2>Einstellungen und Daten</h2>
+      <button id="firma">Arbeitgeber und Logo</button>
+      <button id="betriebstage">Betriebsfreie Tage</button>
+      <button id="sichern">Sicherung speichern</button>
+      <button id="laden">Sicherung laden</button>
+      <input type="file" id="datei" accept=".json,application/json" hidden>
+    </div>
+    <div id="konto">
+      <h2>Konto</h2>
+      <p id="kontoEmail"></p>
+      <button id="passwortAendern">Passwort ändern</button>
+      <button id="abmelden">Abmelden</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="meldung" role="status"></div>
+
+<dialog id="dlgPerson"><form method="dialog">
+  <h2 id="personTitel"></h2>
+  <div class="raster">
+    <label>Name<input name="name" required maxlength="80"></label>
+    <label>Personalnummer<input name="nr" maxlength="30"></label>
+    <label>Arbeitsort<input name="ort" list="orte" maxlength="60" placeholder="z. B. Büro Berlin-Mitte"></label>
+    <label>Bundesland des Arbeitsorts<select name="land"></select></label>
+    <label>Regelung gültig ab<input name="ab" required maxlength="7" placeholder="MM.JJJJ"></label>
+  </div>
+  <fieldset id="regional"><legend>Gilt am Arbeitsort zusätzlich</legend><div></div></fieldset>
+  <table class="plan"><thead><tr><th>Regelarbeitszeit</th><th>Beginn</th><th>Ende</th><th>Pause (Min.)</th><th>Stunden</th></tr></thead>
+  <tbody></tbody><tfoot><tr><th colspan="4">Woche</th><td id="wochensumme"></td></tr></tfoot></table>
+  <p class="hilfe">Tage ohne Beginn und Ende gelten als arbeitsfrei.</p>
+  <p class="fehler" role="alert"></p>
+  <div class="knoepfe"><button type="button" id="personLoeschen" class="gefahr">Mitarbeiter löschen</button><span></span>
+  <button type="button" data-zu>Abbrechen</button><button type="submit" class="haupt">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dlgAbwesend"><form method="dialog">
+  <h2>Abwesenheit eintragen</h2>
+  <div class="raster">
+    <label>Von<input name="von" required maxlength="10" placeholder="TT.MM.JJJJ"></label>
+    <label>Bis<input name="bis" required maxlength="10" placeholder="TT.MM.JJJJ"></label>
+    <label>Art<select name="art"><option value="urlaub">Urlaub</option><option value="krank">Krank</option><option value="frei">Frei (ohne Gutschrift)</option></select></label>
+  </div>
+  <p class="hilfe">Feiertage und arbeitsfreie Tage werden übersprungen. Vorhandene Zeiten im Zeitraum werden ersetzt.</p>
+  <p class="fehler" role="alert"></p>
+  <div class="knoepfe"><span></span><button type="button" data-zu>Abbrechen</button><button type="submit" class="haupt">Eintragen</button></div>
+</form></dialog>
+
+<dialog id="dlgBetrieb"><form method="dialog">
+  <h2>Betriebsfreie Tage</h2>
+  <p class="hilfe">Zusätzliche bezahlte freie Tage, zum Beispiel Heiligabend. Sie gelten für alle Mitarbeiter und werden wie Feiertage behandelt.</p>
+  <ul id="betriebListe"></ul>
+  <div class="raster"><label>Datum<input name="tag" required maxlength="10" placeholder="TT.MM.JJJJ"></label><label>Bezeichnung<input name="name" required maxlength="60"></label></div>
+  <p class="fehler" role="alert"></p>
+  <div class="knoepfe"><span></span><button type="button" data-zu>Schließen</button><button type="submit" class="haupt">Hinzufügen</button></div>
+</form></dialog>
+
+<dialog id="dlgFirma"><form method="dialog">
+  <h2>Arbeitgeber und Logo</h2>
+  <p class="hilfe">Diese Angaben stehen im Kopf jedes gedruckten Stundenzettels.</p>
+  <div class="raster">
+    <label>Name des Arbeitgebers<input name="name" maxlength="80"></label>
+    <label>Anschrift<textarea name="adresse" rows="3" maxlength="200" placeholder="Straße und Hausnummer&#10;PLZ und Ort"></textarea></label>
+  </div>
+  <div class="logozeile"><div id="logoVorschau"></div><button type="button" id="logoWahl">Logo auswählen</button><button type="button" id="logoWeg">Logo entfernen</button>
+  <input type="file" id="logoDatei" accept="image/*" hidden></div>
+  <label><input type="checkbox" name="unterschrift"> Unterschriftenfelder unten im Ausdruck anzeigen</label>
+  <p class="fehler" role="alert"></p>
+  <div class="knoepfe"><span></span><button type="button" data-zu>Abbrechen</button><button type="submit" class="haupt">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dlgPasswort"><form method="dialog">
+  <h2>Passwort ändern</h2>
+  <div class="felder">
+    <label>Bisheriges Passwort<input name="alt" type="password" required></label>
+    <label>Neues Passwort (mindestens 10 Zeichen)<input name="neu" type="password" required></label>
+    <label>Neues Passwort wiederholen<input name="wiederholen" type="password" required></label>
+  </div>
+  <p class="fehler" role="alert"></p>
+  <div class="knoepfe"><span></span><button type="button" data-zu>Abbrechen</button><button type="submit" class="haupt">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dlgCode">
+  <h2>Dein Wiederherstellungscode</h2>
+  <p>Schreib dir diesen Code auf und bewahre ihn sicher auf. Nur damit kommst du wieder an deine Daten, wenn du das Passwort vergisst. Er wird nicht noch einmal angezeigt.</p>
+  <p id="neuerCode"></p>
+  <div class="knoepfe"><span></span><button type="button" id="codeFertig" class="haupt">Ich habe den Code notiert</button></div>
+</dialog>
+
+<dialog id="dlgFrage"><form method="dialog">
+  <p id="frageText"></p>
+  <div class="knoepfe"><span></span><button value="nein">Abbrechen</button><button id="frageJa" value="ja" class="gefahr"></button></div>
+</form></dialog>
+
+<script src="feiertage.js"></script>
+<script src="rechnen.js"></script>
+<script src="eingabe.js"></script>
+<script src="konto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

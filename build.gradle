@@ -1,0 +1,72 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.1.1'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'de.stundenzettel'
+version = '1.0.0'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+// JavaFX gibt es für jedes Betriebssystem einzeln.
+def system = System.getProperty('os.name').toLowerCase()
+def arm = System.getProperty('os.arch') == 'aarch64'
+def javafx = (system.contains('mac') ? 'mac' : system.contains('win') ? 'win' : 'linux') + (arm ? '-aarch64' : '')
+
+dependencies {
+	['base', 'graphics', 'controls', 'media', 'web'].each {
+		implementation "org.openjfx:javafx-$it:26.0.2:$javafx"
+	}
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	implementation 'io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.5.8'
+	implementation 'com.github.librepdf:openpdf-fonts-extra:4.0.1'
+	runtimeOnly 'com.h2database:h2'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+// Beim Entwickeln läuft nur der Server, im fertigen Programm auch das Fenster.
+tasks.named('bootRun') {
+	mainClass = 'de.stundenzettel.StundenzettelApplication'
+}
+
+tasks.named('bootJar') {
+	mainClass = 'de.stundenzettel.DesktopLauncher'
+}
+
+tasks.named('jar') {
+	enabled = false
+}
+
+// Packt das Programm mit eigenem Java zusammen. Ergebnis: build/programm
+tasks.register('programm', Exec) {
+	description = 'Erstellt das fertige Programm für dieses Betriebssystem'
+	dependsOn 'bootJar'
+	def java = javaToolchains.launcherFor(project.java.toolchain).get().metadata.installationPath
+	def mac = system.contains('mac')
+	doFirst { delete 'build/programm' }
+	commandLine "$java/bin/jpackage", '--type', mac ? 'dmg' : 'app-image',
+			'--name', 'Stundenzettel', '--app-version', version, '--input', 'build/libs',
+			'--main-jar', "stundenzettel-${version}.jar", '--dest', 'build/programm',
+			'--icon', mac ? 'verpackung/icon.icns' : 'verpackung/icon.ico',
+			'--java-options', '--enable-native-access=ALL-UNNAMED'
+	if (mac) {
+		args '--mac-package-identifier', 'de.stundenzettel'
+	}
+}
