@@ -4,6 +4,18 @@ Programm für Mac und Windows, das monatliche Stundenzettel pro Mitarbeiter erst
 
 ![Monatsansicht](docs/monat.png)
 
+## Herunterladen
+
+Unter [Releases](https://github.com/rubyy-ak/stundenzettel/releases/latest) gibt es die Datei für Mac (Apple-Chip) und Windows. Java ist schon enthalten.
+
+- Mac: `Stundenzettel-Mac.dmg` öffnen und das Programm in den Ordner „Programme“ ziehen
+- Windows: `Stundenzettel-Windows.zip` entpacken und darin `Stundenzettel.exe` starten
+
+Das Programm ist nicht bei Apple oder Microsoft registriert, deshalb kommt beim ersten Start eine Warnung:
+
+- Mac: Systemeinstellungen, Datenschutz & Sicherheit, „Dennoch öffnen“
+- Windows: „Weitere Informationen“, dann „Trotzdem ausführen“
+
 ## Funktionen
 
 - Feiertage je Bundesland, auch für kommende Jahre, dazu eigene betriebsfreie Tage
@@ -45,11 +57,6 @@ node --test src/test/js/test.js
 ```
 
 Das Ergebnis liegt in `build/programm`. Bei einem Versions-Tag wie `v1.0.0` baut GitHub die Downloads für Mac und Windows und testet sie vorher.
-
-Das Programm ist nicht bei Apple oder Microsoft registriert, deshalb kommt beim ersten Start eine Warnung:
-
-- Mac: Systemeinstellungen, Datenschutz & Sicherheit, „Dennoch öffnen“
-- Windows: „Weitere Informationen“, dann „Trotzdem ausführen“
 
 ## Technik
 
