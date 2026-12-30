@@ -9,7 +9,7 @@ record Sheet(String employeeId, String name, String number, String place, String
 	}
 
 	/** logo ist eine PNG-Daten-URL oder leer. */
-	record Company(String name, String address, String logo, boolean signature) {
+	record Company(String name, String address, String logo) {
 	}
 
 	record Order(String month, Company company, List<Sheet> sheets) {

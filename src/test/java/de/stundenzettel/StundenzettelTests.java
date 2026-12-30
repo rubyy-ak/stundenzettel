@@ -29,7 +29,7 @@ class StundenzettelTests {
 
 	private static final String LOGIN = "{\"email\":\"%s\",\"password\":\"%s\"}";
 	private static final String PDF = """
-			{"month":"2026-12","company":{"name":"Muster & Söhne","address":"Weg 1\\nBerlin","logo":"","signature":true},
+			{"month":"2026-12","company":{"name":"Muster & Söhne","address":"Weg 1\\nBerlin","logo":""},
 			"sheets":[{"employeeId":"%s","name":"Ayşe Łukasz <b>","number":"","place":"Büro","weeklyHours":"40:00","work":"8:00","credit":"0:00",
 			"rows":[{"weekday":"Di","day":"01.12.","start":"08:00","end":"16:30","pause":"30","work":"8:00","credit":"","place":"Büro","remark":"","grey":false}]}]}""";
 

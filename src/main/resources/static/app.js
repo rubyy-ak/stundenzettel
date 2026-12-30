@@ -9,7 +9,7 @@ const jetzt = `${heute.getFullYear()}-${String(heute.getMonth() + 1).padStart(2,
 
 /* personen: [{id, name, nr, regeln: [{ab, ort, land, regional, plan}]}]
    eintraege: {personId: {datum: {art, von, bis, pause, ort, notiz}}}   (ort leer = Arbeitsort des Mitarbeiters)   betrieb: {datum: name}
-   firma: {name, adresse, logo, unterschrift}   (logo als PNG-Daten-URL) */
+   firma: {name, adresse, logo}   (logo als PNG-Daten-URL) */
 const LEER = () => ({ personen: [], eintraege: {}, betrieb: {}, firma: {} });
 let db = LEER(), monat = jetzt, aktiv = null, bearbeitet = null, archivOffen = false;
 
@@ -22,7 +22,7 @@ function pruefen(d) {
     Object.keys(d.betrieb).every(k => tag.test(k));
   if (!ok) throw new Error('Format');
   const f = obj(d.firma) ? d.firma : {};
-  const firma = { name: String(f.name || ''), adresse: String(f.adresse || ''), logo: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(f.logo) ? f.logo : '', unterschrift: f.unterschrift === true };
+  const firma = { name: String(f.name || ''), adresse: String(f.adresse || ''), logo: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(f.logo) ? f.logo : '' };
   return { personen: d.personen, eintraege: d.eintraege, betrieb: d.betrieb, firma };
 }
 /* Immer nur eine Speicherung gleichzeitig, danach folgt der neueste Stand. */
@@ -180,7 +180,7 @@ function blatt(p) {
 const drucken = personen => versuchen(async () => {
   const f = db.firma;
   melden('PDF wird erstellt …');
-  await anfrage('POST', 'pdf', { month: monat, company: { name: f.name || '', address: f.adresse || '', logo: f.logo || '', signature: !!f.unterschrift }, sheets: personen.map(blatt) });
+  await anfrage('POST', 'pdf', { month: monat, company: { name: f.name || '', address: f.adresse || '', logo: f.logo || '' }, sheets: personen.map(blatt) });
   melden('PDF geöffnet und im Archiv gespeichert.');
 });
 
@@ -338,7 +338,7 @@ function logoZeigen() {
   $('#logoWeg').hidden = !logoNeu;
 }
 $('#firma').onclick = () => {
-  ff.name.value = db.firma.name || ''; ff.adresse.value = db.firma.adresse || ''; logoNeu = db.firma.logo || ''; ff.unterschrift.checked = !!db.firma.unterschrift;
+  ff.name.value = db.firma.name || ''; ff.adresse.value = db.firma.adresse || ''; logoNeu = db.firma.logo || '';
   $('#dlgFirma .fehler').textContent = ''; logoZeigen(); $('#dlgFirma').showModal();
 };
 $('#logoWahl').onclick = () => $('#logoDatei').click();
@@ -362,7 +362,7 @@ $('#logoDatei').onchange = async ev => {
 };
 ff.onsubmit = ev => {
   ev.preventDefault();
-  db.firma = { name: ff.name.value.trim(), adresse: ff.adresse.value.trim(), logo: logoNeu, unterschrift: ff.unterschrift.checked };
+  db.firma = { name: ff.name.value.trim(), adresse: ff.adresse.value.trim(), logo: logoNeu };
   speichern(); $('#dlgFirma').close();
 };
 

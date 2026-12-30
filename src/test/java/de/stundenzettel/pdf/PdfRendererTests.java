@@ -21,8 +21,8 @@ class PdfRendererTests {
 
 	@Test
 	void fitsOnOnePageEvenWithLongRemarks() throws IOException {
-		byte[] normal = renderer.render(YearMonth.of(2026, 12), new Company("", "", "", false), sheet(""));
-		byte[] full = renderer.render(YearMonth.of(2026, 12), new Company("Muster GmbH", "Weg 1\n10115 Berlin", "", true),
+		byte[] normal = renderer.render(YearMonth.of(2026, 12), new Company("", "", ""), sheet(""));
+		byte[] full = renderer.render(YearMonth.of(2026, 12), new Company("Muster GmbH", "Weg 1\n10115 Berlin", ""),
 				sheet("Termin beim Kunden in Potsdam mit Anfahrt und Übergabe"));
 		assertThat(PdfRenderer.pages(normal)).isEqualTo(1);
 		assertThat(PdfRenderer.pages(full)).isEqualTo(1);
@@ -33,9 +33,10 @@ class PdfRendererTests {
 
 	@Test
 	void printsForeignNamesAndMarkup() throws IOException {
-		byte[] pdf = renderer.render(YearMonth.of(2026, 3), new Company("A & B", "", "", false), sheet("<b>"));
+		byte[] pdf = renderer.render(YearMonth.of(2026, 3), new Company("A & B", "", ""), sheet("<b>"));
 		try (var document = Loader.loadPDF(pdf)) {
-			assertThat(new PDFTextStripper().getText(document)).contains("Ayşe Łukasz", "März 2026", "A & B", "<b>");
+			assertThat(new PDFTextStripper().getText(document)).contains("Ayşe Łukasz", "März 2026", "A & B", "<b>",
+					"Datum", "Unterschrift Arbeitnehmer", "Unterschrift Arbeitgeber");
 		}
 	}
 

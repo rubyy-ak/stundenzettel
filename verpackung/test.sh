@@ -26,5 +26,5 @@ api() {
     -H "X-XSRF-TOKEN: $(awk '$6 == "XSRF-TOKEN" { print $7 }' "$COOKIES")" "$@"
 }
 api -d '{"email":"test@example.com","password":"nur-ein-test"}' "http://127.0.0.1:$PORT/api/account/register" | grep -q recoveryCode
-api -d '{"month":"2026-12","company":{"name":"Test","signature":false},"sheets":[{"employeeId":"a","name":"Test","rows":[]}]}' "http://127.0.0.1:$PORT/api/pdf"
+api -d '{"month":"2026-12","company":{"name":"Test"},"sheets":[{"employeeId":"a","name":"Test","rows":[]}]}' "http://127.0.0.1:$PORT/api/pdf"
 api "http://127.0.0.1:$PORT/api/pdf" | grep -o '"month":"2026-12"'

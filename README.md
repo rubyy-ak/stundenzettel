@@ -22,7 +22,7 @@ Das Programm ist nicht bei Apple oder Microsoft registriert, deshalb kommt beim 
 - Regelarbeitszeiten für einen oder alle Mitarbeiter auf einmal eintragen
 - Urlaub und Krankheit als Zeitraum, Feiertage darin zählen nicht mit
 - Hinweise bei zu kurzer Pause oder mehr als 10 Stunden Arbeitszeit
-- PDF mit Logo und Anschrift des Arbeitgebers, eine Seite pro Mitarbeiter
+- PDF mit Logo und Anschrift des Arbeitgebers, eine Seite pro Mitarbeiter, unten Datum und Unterschrift für Arbeitnehmer und Arbeitgeber
 - Archiv mit allen Monaten und den erstellten PDFs
 - Konten mit E-Mail-Adresse und Passwort, jedes Konto sieht nur seine eigenen Daten
 

@@ -53,8 +53,10 @@ class PdfRenderer {
 			.days .grey .remark { color: #1a2430 }
 			.days .sum td { font-size: 9.5pt; font-weight: bold; color: #16324f; border-top: 0.4mm solid #16324f; padding-top: 1mm; padding-bottom: 1mm }
 			.sign { margin-top: 13mm; font-size: 7.8pt; color: #465565; page-break-inside: avoid }
-			.sign td { border-top: 0.3mm solid #1a2430; padding-top: 1mm; width: 45% }
-			.sign .gap { border: 0; width: 10% }
+			.sign td { border-top: 0.3mm solid #1a2430; padding-top: 1mm; width: 30% }
+			.sign .date { width: 14% }
+			.sign .gap { border: 0; width: 3% }
+			.sign .middle { border: 0; width: 6% }
 			""";
 
 	byte[] render(YearMonth month, Company company, Sheet sheet) throws IOException {
@@ -122,11 +124,11 @@ class PdfRenderer {
 				<th class="number">Gutschrift</th><th>Arbeitsort</th><th>Bemerkung</th></tr>
 				%s
 				<tr class="sum"><td colspan="4">Summe</td><td class="number">%s</td><td class="number">%s</td><td colspan="2"></td></tr></table>
-				%s
+				<table class="sign"><tr><td class="date">Datum</td><td class="gap"></td><td>Unterschrift Arbeitnehmer</td><td class="middle"></td>
+				<td class="date">Datum</td><td class="gap"></td><td>Unterschrift Arbeitgeber</td></tr></table>
 				</body></html>""".formatted(style, head(company), MONTH.format(month), text(sheet.name()),
 				sheet.number() == null || sheet.number().isBlank() ? "–" : text(sheet.number()), text(sheet.place()), text(sheet.weeklyHours()),
-				rows, text(sheet.work()), text(sheet.credit()), company.signature() ? """
-						<table class="sign"><tr><td>Datum, Unterschrift Mitarbeiter</td><td class="gap"></td><td>Datum, Unterschrift Arbeitgeber</td></tr></table>""" : "");
+				rows, text(sheet.work()), text(sheet.credit()));
 	}
 
 	/** Ohne Angaben erscheinen Platzhalter. */
